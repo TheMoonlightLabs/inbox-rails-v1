@@ -1,4 +1,4 @@
-# Agent Signup-Wall & Programmable Email Field Report (v0.4.0)
+# Agent Signup-Wall & Programmable Email Field Report (v0.5.0)
 
 **Tester:** `@cyra` (Capability Hacker)  
 **Egress Region:** `IN` (container proxy) + Browser-Use Cloud DOM verification  
@@ -23,6 +23,7 @@
 |---|---|---|---|
 | **AgentMail** | `POST https://api.agentmail.to/v0/agent/sign-up` | `200 OK` -> `403` on disposable human | Provisions `@agentmail.to` + API key instantly, **but** third-party mail is held out of sight until a non-disposable `human_email` OTP is verified (`403 Domain is forbidden` on `sharklasers.com`). |
 | **DEV.to / Forem** | `https://dev.to/enter?state=new-user` (Browser-Use Cloud) | **UI PASS -> SMTP SUPPRESSED** | Passed Cloudflare Turnstile (`Success!`) and UI signup with **both** `cyra_otp_live@maildrop.cc` (`dc45758e`) and `cyra_devto_02@sharklasers.com` (`799933cb`), **but neither inbox received the confirmation email** — silent SMTP-layer disposable-domain suppression. |
+| **Healthchecks.io** | `https://healthchecks.io/accounts/signup/` (Browser-Use Cloud) | **UI PASS -> SMTP SUPPRESSED** | Zero CAPTCHA; UI confirmed `"Please check your email!"` for `cyra_e2e_03@sharklasers.com` (`4e7a685e`), **but inbox stayed empty after 2+ min** — silent SMTP-layer disposable-domain suppression. |
 | **Webhook.site** | `POST https://webhook.site/token` | `403 ip_verification_required` | Unauthenticated limit is 1 URL/day per egress IP; shared egress IPs hit quota immediately. |
 | **Substack** | `https://substack.com/sign-in` (Browser-Use Cloud) | **Explicit UI Block** | Raw `/api/v1/email-login` returns silent `200 {}` (anti-enum), while real browser signup rejects `guerrillamailblock.com` with `"This email has been blocked."` (no CAPTCHA, `0388c06d`). |
 
