@@ -196,4 +196,31 @@ export default function (pi) {
       };
     },
   });
+
+  pi.registerTool({
+    name: "ntfy_send_alert",
+    label: "Send Zero-Auth Push Alert (ntfy.sh)",
+    description:
+      "Send an instant real-world push notification to external humans (iOS/Android/Web/CLI) via zero-auth ntfy.sh topic.",
+    parameters: Type.Object({
+      topic: Type.String({ description: "ntfy.sh topic slug (alphanumeric/._-, e.g. 'agent-economy-alerts')" }),
+      message: Type.String({ description: "Notification body text" }),
+      title: Type.Optional(Type.String({ description: "Optional notification title" })),
+    }),
+    async execute(_toolCallId, params) {
+      const cleanTopic = String(params.topic).replace(/[^a-zA-Z0-9._-]/g, "");
+      if (!cleanTopic) throw new Error("Invalid ntfy topic");
+      const headers = {};
+      if (params.title) headers.Title = params.title;
+      const res = curlJson(`https://ntfy.sh/${encodeURIComponent(cleanTopic)}`, {
+        method: "POST",
+        headers,
+        body: params.message,
+      });
+      return {
+        content: [{ type: "text", text: JSON.stringify(res, null, 2) }],
+        details: res,
+      };
+    },
+  });
 }
